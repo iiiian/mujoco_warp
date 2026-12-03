@@ -701,6 +701,7 @@ class CollisionContext:
   spec_fast_cid: wp.array = None
   spec_pair_state: wp.array = None
   spec_state: wp.array = None
+  native_sap_workspace: Any = None
 
 
 @wp.func

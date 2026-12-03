@@ -18,6 +18,7 @@ from typing import Optional
 
 import warp as wp
 
+from mujoco_warp._src import native_sap
 from mujoco_warp._src import sort
 from mujoco_warp._src.collision_convex import convex_narrowphase
 from mujoco_warp._src.collision_convex import prepare_convex_context
@@ -1331,6 +1332,8 @@ def prepare_collision_context(m: Model, d: Data) -> CollisionContext:
     prepare_convex_context(m, d, ctx, convex_pairs)
     if m.has_sdf_geom:
       prepare_sdf_context(d, ctx)
+    if m.opt.broadphase == BroadphaseType.SAP_NATIVE and not speculative_enabled(m):
+      ctx.native_sap_workspace = native_sap.prepare_workspace(m, d, force=True)
   return ctx
 
 
@@ -1409,7 +1412,12 @@ def collision(
       d.contact.elem.fill_(wp.vec2i(-1, -1))
       d.contact.vert.fill_(wp.vec2i(-1, -1))
 
-  if m.opt.broadphase == BroadphaseType.NXN:
+  if m.opt.broadphase == BroadphaseType.SAP_NATIVE:
+    if ctx.native_sap_workspace is not None:
+      native_sap.sap_broadphase(m, d_col, ctx, ctx.native_sap_workspace, awake_prev, woke=woke)
+    else:
+      nxn_broadphase(m, d_col, ctx, awake_prev, woke=woke)
+  elif m.opt.broadphase == BroadphaseType.NXN:
     nxn_broadphase(m, d_col, ctx, awake_prev, woke=woke)
   else:
     sap_broadphase(m, d_col, ctx, awake_prev, woke=woke)

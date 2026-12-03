@@ -2264,12 +2264,21 @@ def put_model(mjm: mujoco.MjModel, batch_sizes: dict[str, int] | None = None) ->
       "nefm0sK": len(m.efm0_K_s_val),
     }
   )
+  nxn_geom_pair_filtered_np = m.nxn_geom_pair_filtered
+  nxn_pairid_filtered_np = m.nxn_pairid_filtered
   for f in dataclasses.fields(types.Model):
     if warp_util.is_array_spec(f.type):
       batch_size = batch_sizes.get(f.name, 1)
       setattr(m, f.name, _create_array(getattr(m, f.name), f.type, sizes, batch_size))
 
   warp_util.mark_batched(m)
+  from mujoco_warp._src import native_sap
+
+  native_sap.register_model_metadata(
+    m, mjm.ngeom, mjm.geom_type, nxn_geom_pair_filtered_np, nxn_pairid_filtered_np
+  )
+  if m.opt.broadphase == types.BroadphaseType.NXN and native_sap.should_default(m):
+    m.opt.broadphase = types.BroadphaseType.SAP_NATIVE
   return m
 
 

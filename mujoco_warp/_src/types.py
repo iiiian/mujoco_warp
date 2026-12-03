@@ -172,11 +172,13 @@ class BroadphaseType(enum.IntEnum):
      NXN: Broad phase checking all pairs
      SAP_TILE: Sweep and prune broad phase using tile sort
      SAP_SEGMENTED: Sweep and prune broad phase using segment sort
+     SAP_NATIVE: Sweep and prune broad phase using native CUDA kernels
   """
 
   NXN = 0
   SAP_TILE = 1
   SAP_SEGMENTED = 2
+  SAP_NATIVE = 3
 
 
 class BroadphaseFilter(enum.IntFlag):

@@ -227,3 +227,6 @@ node_modules
 
 # Claude Code local files
 .claude/
+
+# Built native SAP prototype library
+mujoco_warp/_src/native_sap/libnative_sap.so
