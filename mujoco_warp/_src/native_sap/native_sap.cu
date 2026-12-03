@@ -10,7 +10,6 @@
 #include <cub/warp/warp_load.cuh>
 #include <cub/warp/warp_merge_sort.cuh>
 #include <cub/warp/warp_store.cuh>
-#include <cuda/bit>
 #include <cuda/std/functional>
 #include <cuda/std/limits>
 
@@ -377,8 +376,8 @@ __global__ void SweepKernel(
     int query_thread_id = threadIdx.x % kQueryThreadCount;
     int query_group_id = threadIdx.x / kQueryThreadCount;
     int query_group_count = blockDim.x / kQueryThreadCount;
-    auto query_group_mask = cuda::bitmask<std::uint32_t>(
-        warp_lane - query_thread_id, kQueryThreadCount);
+    std::uint32_t query_group_mask =
+        ((1U << kQueryThreadCount) - 1U) << (warp_lane - query_thread_id);
     for (int ga = query_group_id; ga < query_count; ga += query_group_count) {
       int ga_local;
       int ga_body;
